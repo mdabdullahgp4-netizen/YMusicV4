@@ -7,6 +7,7 @@ name: release
 # CHANGELOG section in its notes, and Sentry environment "beta".
 # A push to a ci/* branch runs every build and test with Sentry environment "beta" and makes no release.
 on:
+  workflow_dispatch:
   push:
     tags: ['release-*', 'prerelease-*']
     branches: ['ci/**']
