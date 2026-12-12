@@ -129,8 +129,7 @@ jobs:
       - if: steps.cache.outputs.cache-hit != 'true'
         working-directory: ffmpeg-build
         run: |
-          brew link --overwrite python@3.15 2>/dev/null || true
-          brew install nasm automake autoconf libtool pkg-config meson ninja
+          brew install --overwrite nasm automake autoconf libtool pkg-config meson ninja
           scripts/build-desktop.sh
 
   # In the desktop packages' ubuntu:22.04 container, so the libav it builds needs glibc 2.35 too.
