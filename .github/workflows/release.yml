@@ -26,7 +26,9 @@ env:
   YMUSIC_SENTRY_ENVIRONMENT: ${{ startsWith(github.ref, 'refs/tags/release-') && 'production' || 'beta' }}
   # The Rust desktop build fails without its release keys (update key, Sentry DSN, config service):
   # a build without the update key could never update itself again.
-  YMUSIC_REQUIRE_SECRETS: '1'
+  # Tag builds are releases and require signing/update/Sentry secrets. Manual and ci/** builds are
+  # validation builds and remain runnable without repository secrets.
+  YMUSIC_REQUIRE_SECRETS: ${{ startsWith(github.ref, 'refs/tags/') && '1' || '0' }}
   # The ffmpeg-build commit the apps link against. Bumping it rebuilds every ffmpeg pack once;
   # otherwise each pack comes from the cache keyed on this ref.
   FFMPEG_BUILD_REPO: ymusic-io/ffmpeg-build
@@ -127,6 +129,7 @@ jobs:
       - if: steps.cache.outputs.cache-hit != 'true'
         working-directory: ffmpeg-build
         run: |
+          brew link --overwrite python@3.15 2>/dev/null || true
           brew install nasm automake autoconf libtool pkg-config meson ninja
           scripts/build-desktop.sh
 
