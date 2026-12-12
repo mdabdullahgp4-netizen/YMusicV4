@@ -45,7 +45,7 @@ base { archivesName.set("YMusic-$appVersionName") }
 val appAbis = FfmpegBuild.ANDROID_ABIS
 
 android {
-    namespace = "io.ymusic.android"
+    namespace = "com.abdullah.ymusic"
     // okhttp-android 5.4 (via :kmpHttp) demands API 36+ for apps; libraries stay on Versions.compileSdk.
     compileSdk = 36
     // AGP strips the packaged .so files with this NDK and silently packs them unstripped if it's missing;
@@ -53,7 +53,7 @@ android {
     ndkVersion = "28.2.13676358"
 
     defaultConfig {
-        applicationId = "io.ymusic.android"
+        applicationId = "com.abdullah.ymusic"
         minSdk = Versions.minSdk
         targetSdk = Versions.targetSdk
         versionCode = appVersionCode()
