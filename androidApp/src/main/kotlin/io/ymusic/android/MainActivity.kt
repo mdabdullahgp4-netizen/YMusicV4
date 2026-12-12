@@ -161,9 +161,9 @@ class MainActivity : FragmentActivity() {
         }
     }
 
-    /** Launches the SAF folder picker and suspends until the user picks a tree (or cancels → null). Without
-     *  one: browsing storage paths up to Android 10 (a `file://` uri), the YMusic Files helper from 11. The system
-     *  picker can't be told [writable]; the download location's test write catches a read-only pick there. */
+    /** Launches the SAF folder picker and suspends until the user picks a tree (or cancels → null). TVs browse
+     *  storage inside YMusic because they may have no system folder picker. Other devices use SAF, or the
+     *  YMusic Files helper on Android 11+ when SAF is unavailable. */
     private val pickFolder: suspend (Boolean) -> Uri? = { writable ->
         folderPicks.tree?.complete(null) // a prior pick still open → abandon it
         val deferred = CompletableDeferred<Uri?>()
@@ -189,8 +189,12 @@ class MainActivity : FragmentActivity() {
                     }
                     else -> {
                         log.log(kmpcommon.log.Logger.Level.WARN, "no folder picker: $problem")
-                        folderPickerIssue.value = problem
-                        deferred.complete(null)
+                        if (AndroidInputMode.isTelevision) {
+                            deferred.complete(pickFolderByPath(writable))
+                        } else {
+                            folderPickerIssue.value = problem
+                            deferred.complete(null)
+                        }
                     }
                 }
             }
@@ -216,7 +220,11 @@ class MainActivity : FragmentActivity() {
     // From Android 11 storage permissions no longer reach other apps' files: only all-files access does,
     // and that lives in the helper app rather than in YMusic.
     private suspend fun pickFolderWithoutSystemPicker(writable: Boolean): Uri? =
-        if (Build.VERSION.SDK_INT >= 30) pickFolderWithCompanion(writable) else pickFolderByPath(writable)
+        if (AndroidInputMode.isTelevision || Build.VERSION.SDK_INT < 30) {
+            pickFolderByPath(writable)
+        } else {
+            pickFolderWithCompanion(writable)
+        }
 
     /** While set, [CompanionInstallDialog] asks the user to install (or update) the helper from its link. */
     private val companionDownload = mutableStateOf<CompanionDownload?>(null)
@@ -302,7 +310,7 @@ class MainActivity : FragmentActivity() {
 
     /** The storage-permission + path-browsing folder pick: a `file://` folder uri, or null when canceled. */
     private suspend fun pickFolderByPath(writable: Boolean): Uri? {
-        if (!hasStorageAccess()) {
+        if (Build.VERSION.SDK_INT < 30 && !hasStorageAccess()) {
             pendingStorageAccess?.complete(false)
             val access = CompletableDeferred<Boolean>()
             pendingStorageAccess = access
